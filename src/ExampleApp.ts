@@ -120,14 +120,29 @@ export class ExampleApp extends gfx.GfxApp
 
         if (this.running) {
 
+            // Euler Integration
             // TODO: Update bird velocity (vel = vel + acceleration*dt)
+            const gravity = new gfx.Vector3(0,-10,0); // acceleration
+            this.birdVelocity.add(gfx.Vector3.multiplyScalar(gravity, deltaTime));
 
             // TODO: Update bird position (pos = pos + vel*dt)
+            this.bird.position.add(gfx.Vector3.multiplyScalar(this.birdVelocity, deltaTime));
+
+            // const vector_between = gfx.Vector3.subtract(P1,P2);
+            // const dist = vector_between.length();
 
             // TODO: Bounce on the ground
+            if (this.bird.position.y < this.birdRadius) {
+                // correction
+                this.bird.position.y = this.birdRadius;
+                // reflect off the ground
+                //this.birdVelocity.y = this.birdVelocity.y * -0.5;
+                this.birdVelocity.multiply(new gfx.Vector3(0.999, -0.5, 0.9));
+                //this.birdVelocity.multiplyScalar(0.5);
+            }
 
             // TODO: Reset if the velocity is zero
-            if (this.bird.position.y < 0 || this.bird.position.x > 50) {
+            if (this.bird.position.y < 0 || this.bird.position.x > 50 || this.birdVelocity.length() < 0.1) {
                 this.reset();
             }
         }
@@ -147,8 +162,16 @@ export class ExampleApp extends gfx.GfxApp
 
     handleSphereCollision(posA: gfx.Vector3, radiusA: number, velA: gfx.Vector3, posB: gfx.Vector3, radiusB : number, velB: gfx.Vector3) {
         // TODO: calculate the normal and distance between spheres
+        const v = gfx.Vector3.subtract(posA,posB);
+        const dist = v.length();
+        v.normalize();
 
         // TODO: if the distance is less than the radius of two spheres, reflect on the normal
+        if (dist < radiusA + radiusB) {
+            posA.add(gfx.Vector3.multiplyScalar(v, radiusA+radiusB-dist));
+            velA.reflect(v);
+            velA.multiplyScalar(0.5);
+        }
     }
 
     sphereIntersectsBox(spherePos: gfx.Vector3, sphereRad: number, boxPos: gfx.Vector3, boxSize: gfx.Vector3): boolean
