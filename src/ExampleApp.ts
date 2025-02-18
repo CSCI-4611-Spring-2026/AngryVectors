@@ -23,6 +23,10 @@ export class ExampleApp extends gfx.GfxApp
     private obstacle = new gfx.Mesh3();
     private obstacleRadius = 5;
 
+    private currentCamera = 1;
+    private camera1 = new gfx.Camera();
+    private camera2 = new gfx.Camera();
+
     // --- Create the ExampleApp class ---
     constructor()
     {
@@ -37,9 +41,20 @@ export class ExampleApp extends gfx.GfxApp
         this.renderer.background = new gfx.Color(0.2, 0.6, 1.0);
 
         // Setup a camera
+
         this.camera.setPerspectiveCamera(60, 4/3, 0.01, 100.0);
         this.camera.position = new gfx.Vector3(0, 8, 20);
         this.camera.lookAt(new gfx.Vector3(0, 8, 0), gfx.Vector3.UP);
+        
+        this.camera1.setPerspectiveCamera(60, 4/3, 0.01, 100.0);
+        this.camera1.position = new gfx.Vector3(-2, 12, 20);
+        this.camera1.lookAt(new gfx.Vector3(0, 12, 0), gfx.Vector3.UP);
+
+        this.camera2.setOrthographicCamera(-40,40,-30,30,0.01,100);
+        this.camera2.position = new gfx.Vector3(-2, 12, 20);
+        this.camera2.lookAt(new gfx.Vector3(0, 12, 0), gfx.Vector3.UP);
+
+        //this.camera = this.camera1;
 
         // Create some lights
         const ambientLight = new gfx.AmbientLight(new gfx.Color(0.25, 0.25, 0.25));
@@ -217,6 +232,18 @@ export class ExampleApp extends gfx.GfxApp
     }
 
     onKeyDown(event: KeyboardEvent): void {
+        if (event.key == 'c') {
+            this.currentCamera = (this.currentCamera + 1)%2;
+            if (this.currentCamera == 0) {
+                this.camera = this.camera1;
+                this.camera1.lookAt(new gfx.Vector3(0, 8, 0), gfx.Vector3.UP);
+            }
+            else {
+                this.camera = this.camera2;
+                this.camera2.lookAt(new gfx.Vector3(0, 10, 0), gfx.Vector3.UP);
+            }
+            return;
+        }
         this.reset();
     }
 }
